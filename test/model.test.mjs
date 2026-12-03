@@ -33,11 +33,13 @@ test('wrapped and staking derivatives are excluded from the early rankable pool'
   const wrapped = preToken({ slug: 'wrapped-asset', name: 'Wrapped Asset', category: 'Stablecoin Wrapper' });
   const staking = preToken({ slug: 'liquid-staking', name: 'Liquid Staking Vault', category: 'Liquid Staking' });
   const restaking = preToken({ slug: 'restaking', name: 'Restaking Vault', category: 'Restaking' });
+  const anchoredBtc = preToken({ slug: 'anchored-btc', name: 'Anchor BTC Vault', category: 'Anchor BTC' });
   const ordinary = preToken({ slug: 'ordinary', name: 'Ordinary Vault', category: 'Lending' });
 
   assert.equal(isExcludedDerivative(wrapped), true);
   assert.equal(isExcludedDerivative(staking), true);
   assert.equal(isExcludedDerivative(restaking), true);
+  assert.equal(isExcludedDerivative(anchoredBtc), true);
   assert.equal(isRankable(wrapped), false);
   assert.equal(isRankable(staking), false);
   assert.equal(isRankable(restaking), false);

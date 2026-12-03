@@ -210,11 +210,13 @@ export function isPreToken(p: SnapshotProtocol): boolean {
   return p.mcap_usd === null && p.gecko_id === null && p.symbol === null;
 }
 
-const STAKING_CATEGORIES = new Set([
+const DERIVATIVE_CATEGORIES = new Set([
   'Staking Pool',
   'Liquid Staking',
   'Restaking',
   'Liquid Restaking',
+  'Anchor BTC',
+  'Restaked BTC',
 ]);
 
 const WRAPPED_NAME = /wrapp|wrapped|wst|wbac|wrap/i;
@@ -228,7 +230,7 @@ export function isWrappedProduct(p: SnapshotProtocol): boolean {
 }
 
 export function isStakingDerivative(p: SnapshotProtocol): boolean {
-  return STAKING_CATEGORIES.has(p.category ?? '') || STAKING_NAME.test(p.name) || STAKING_NAME.test(p.slug);
+  return DERIVATIVE_CATEGORIES.has(p.category ?? '') || STAKING_NAME.test(p.name) || STAKING_NAME.test(p.slug);
 }
 
 export function isExcludedDerivative(p: SnapshotProtocol): boolean {

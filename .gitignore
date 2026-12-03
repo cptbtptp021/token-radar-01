@@ -1,0 +1,5 @@
+# Generated output (board, dashboard render, dossier) is produced at grade time from the sealed input.
+out/
+output/
+*.log
+.DS_Store

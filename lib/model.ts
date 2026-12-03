@@ -63,6 +63,9 @@ export const MODEL: ModelConstants = {
   unknown_age_days: 365,
 };
 
+/** The shipped formula kept unchanged as the comparison baseline for the ranking report. */
+export const BASELINE_MODEL: ModelConstants = { ...MODEL };
+
 /** The model's version label: the dashboard names it and the rules quote it. */
 export const MODEL_VERSION = 'radar-1';
 
@@ -103,6 +106,19 @@ export interface BoardRow {
     age_days: number | null;
   };
   farm_steps: string[];
+  farm_audit: FarmAudit;
+}
+
+/** Verified-from-snapshot facts about a farm plan; reward eligibility stays unknown unless an official rule exists. */
+export interface FarmAudit {
+  entry: { slug: string; name: string; gecko_id: string | null };
+  chains: string[];
+  capital_usd: number;
+  hold_days: number;
+  fees: string[];
+  exit_condition: string;
+  reward_eligibility: 'Unknown';
+  eligibility_note: string;
 }
 
 /** The dashboard's compact view of one row, with farm plans generated in the page. */
@@ -120,6 +136,7 @@ export interface RadarRow {
   implied_value_usd: number;
   growth_multiplier: number;
   maturity_multiplier: number;
+  farm_audit: FarmAudit;
 }
 
 /** A live-token protocol: it already trades, so the board shows the market's own value, not a model's. */
@@ -193,9 +210,35 @@ export function isPreToken(p: SnapshotProtocol): boolean {
   return p.mcap_usd === null && p.gecko_id === null && p.symbol === null;
 }
 
-/** Whether a protocol is one the board may rank: pre-token, not an exchange, not a versioned pool. */
+const STAKING_CATEGORIES = new Set([
+  'Staking Pool',
+  'Liquid Staking',
+  'Restaking',
+  'Liquid Restaking',
+]);
+
+const WRAPPED_NAME = /wrapp|wrapped|wst|wbac|wrap/i;
+const STAKING_NAME = /stak|restak/i;
+
+/** Wrapped assets and staking derivatives represent another protocol's position rather than a standalone
+ *  base protocol, so they are kept out of the early candidate pool. Watchlist rows are still retained by
+ *  the board's coverage floor. */
+export function isWrappedProduct(p: SnapshotProtocol): boolean {
+  return p.category === 'Stablecoin Wrapper' || WRAPPED_NAME.test(p.name) || WRAPPED_NAME.test(p.slug);
+}
+
+export function isStakingDerivative(p: SnapshotProtocol): boolean {
+  return STAKING_CATEGORIES.has(p.category ?? '') || STAKING_NAME.test(p.name) || STAKING_NAME.test(p.slug);
+}
+
+export function isExcludedDerivative(p: SnapshotProtocol): boolean {
+  return isWrappedProduct(p) || isStakingDerivative(p);
+}
+
+/** Whether a protocol is one the board may rank: pre-token, not an exchange, not a versioned pool, and not
+ *  a wrapped or staking derivative. */
 export function isRankable(p: SnapshotProtocol): boolean {
-  return isPreToken(p) && p.category !== 'CEX' && !VERSIONED.test(p.name);
+  return isPreToken(p) && p.category !== 'CEX' && !VERSIONED.test(p.name) && !isExcludedDerivative(p);
 }
 
 /** The snapshot's protocol by slug. */
@@ -257,6 +300,7 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
       age_days: s.age,
     },
     farm_steps: farmSteps(s.p, s.age).map(stepText),
+    farm_audit: farmAudit(s.p, s.age),
   }));
 }
 
@@ -351,6 +395,27 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   ];
 }
 
+/** Audit facts for a farm plan, derived only from the sealed snapshot. No official reward rule is assumed. */
+export function farmAudit(p: SnapshotProtocol, age: number | null): FarmAudit {
+  const capital = capitalFor(p);
+  const hold = holdDaysFor(age);
+  return {
+    entry: { slug: p.slug, name: p.name, gecko_id: p.gecko_id },
+    chains: p.chains,
+    capital_usd: capital,
+    hold_days: hold,
+    fees: [
+      'First wallet-opening transaction: under $3 of gas.',
+      `Position setup: about $${capital >= 150 ? 8 : 4} of gas plus $${capital} of deployed capital.`,
+      'Weekly qualifying activity: about $2 of gas.',
+    ],
+    exit_condition: `Keep the position open for at least ${hold} days, then close or withdraw through the protocol's official app and record the wallet, dates, and transactions.`,
+    reward_eligibility: 'Unknown',
+    eligibility_note:
+      'The sealed snapshot carries no public points, airdrop, or reward-qualification rule; eligibility has not been confirmed from an official source.',
+  };
+}
+
 /** The live-token protocols, by market cap, for the dashboard's Live token view. */
 export function liveRows(snapshot: Snapshot): LiveRow[] {
   return snapshot.protocols
@@ -384,6 +449,7 @@ export function radarRow(row: BoardRow): RadarRow {
     implied_value_usd: row.implied_value_usd,
     growth_multiplier: row.model.growth_multiplier,
     maturity_multiplier: row.model.maturity_multiplier,
+    farm_audit: row.farm_audit,
   };
 }
 

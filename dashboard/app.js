@@ -126,12 +126,8 @@
   }
 
   function rows() {
-    var q = state.q.trim().toLowerCase();
     return DATA.rows.filter(function (r) {
-      if (state.category !== 'all' && r.category !== state.category) return false;
-      if (!q) return true;
-      var hay = [r.name, r.slug, r.category, (r.chains || []).join(' ')].join(' ').toLowerCase();
-      return hay.indexOf(q) >= 0;
+      return window.RadarFilters.rowMatches(r, state.q, state.category);
     });
   }
   function sortedRows(list) {
@@ -176,7 +172,7 @@
   }
 
   function controls() {
-    var categories = Array.from(new Set(DATA.rows.map(function (r) { return r.category || 'Other'; }))).sort();
+    var categories = Array.from(new Set(DATA.rows.map(function (r) { return window.RadarFilters.categoryOf(r); }))).sort();
     var search = el('input', { type: 'search', id: 'q', placeholder: 'Search name, category or chain', value: state.q, 'aria-label': 'Search the board' });
     search.addEventListener('input', function () { state.q = search.value; writeHash(); render(); });
     var select = el('select', { id: 'category', 'aria-label': 'Filter by category' },
@@ -332,6 +328,21 @@
         return el('li', null, el('b', { text: action }), el('span', { class: 'cost', text: tail }));
       }))
     ));
+    if (row.farm_audit) {
+      var audit = row.farm_audit;
+      dialog.appendChild(el('section', { class: 'detail-section' },
+        el('h3', { text: 'Farm audit' }),
+        el('div', { class: 'equation' },
+          el('div', null, el('span', { text: 'Snapshot entry' }), el('b', { class: 'num', text: audit.entry.slug + (audit.entry.gecko_id ? ' / ' + audit.entry.gecko_id : '') })),
+          el('div', null, el('span', { text: 'Supported chains' }), el('b', { class: 'num', text: audit.chains.join(', ') || 'unknown' })),
+          el('div', null, el('span', { text: 'Capital occupied' }), el('b', { class: 'num', text: '$' + audit.capital_usd + ' for ' + audit.hold_days + ' days' })),
+          el('div', null, el('span', { text: 'Fees' }), el('b', { class: 'num', text: audit.fees.join(' ') })),
+          el('div', null, el('span', { text: 'Exit condition' }), el('b', { class: 'num', text: audit.exit_condition })),
+          el('div', null, el('span', { text: 'Reward eligibility' }), el('b', { class: 'num', text: audit.reward_eligibility }))
+        ),
+        el('p', { class: 'sub', text: audit.eligibility_note })
+      ));
+    }
     if (typeof dialog.showModal === 'function') {
       if (!dialog.open) dialog.showModal();
     } else {

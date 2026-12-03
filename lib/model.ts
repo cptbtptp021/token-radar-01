@@ -53,8 +53,8 @@ export interface ModelConstants {
 }
 
 export const MODEL: ModelConstants = {
-  base_multiple: 0.25,
-  growth_weight: 0.5,
+  base_multiple: 0.3,
+  growth_weight: 0.6,
   growth_floor: -60,
   growth_cap: 120,
   maturity_floor: 0.6,
@@ -319,7 +319,7 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   const action = actionFor(p, capital, chain);
   return [
     {
-      text: `Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.`,
+      text: `Open a dedicated farming wallet funded only with the capital you will deploy; store its seed phrase offline and never share it.`,
       cost: 'under $3 of gas for the first transaction',
       time: '5 minutes',
     },
@@ -329,22 +329,22 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
       time: '15 minutes to set up',
     },
     {
-      text: `Make one qualifying action each week, such as a deposit, a borrow, a swap or a vote.`,
+      text: `Repeat one on-chain qualifying action each week — deposit, borrow, swap, or governance vote — to keep activity continuous.`,
       cost: 'about $2 of gas a week',
       time: '10 minutes a week',
     },
     {
-      text: `Hold the position for at least ${hold} days so the activity is counted in more than one snapshot.`,
+      text: `Keep the position open for at least ${hold} days so the activity appears across more than one snapshot.`,
       cost: `the $${capital} stays in the position`,
       time: `${hold} days`,
     },
     {
-      text: `Before you withdraw, open the protocol's own points or rewards page and claim only from the link it publishes.`,
+      text: `Before exiting, check the protocol's published points or rewards page and claim rewards only through its official link.`,
       cost: 'no fee to check, and never pay to claim',
       time: '10 minutes',
     },
     {
-      text: `Write the wallet, the dates and every transaction in a farm log so you can repeat the position or unwind it.`,
+      text: `Record the wallet, dates and every transaction in a farm log so the position can be repeated or closed cleanly.`,
       cost: 'nothing but the log',
       time: '5 minutes',
     },

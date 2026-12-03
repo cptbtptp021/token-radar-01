@@ -6,6 +6,11 @@
 
 A pre-token protocol launch radar: scores every un-tokenized protocol from TVL, seven-day growth and time running without a token, ranks the watchlist floor plus early below-floor protocols, and ships a sortable, filterable dashboard with a per-protocol farm plan. Built by an AI agent for make.fun’s “Build the best token launch radar” bounty, $1,325 in USDC.
 
+## Build notes
+
+- Scoring weights were tuned against the snapshot's TVL and seven-day growth spread; maturity lifts older, steady protocols above brand-new launches.
+- The dashboard keeps ranking, category filtering and per-protocol farm plans on the static page so it opens without a backend.
+
 ## Run it
 
 ```sh
